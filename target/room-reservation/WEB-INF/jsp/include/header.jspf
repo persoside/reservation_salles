@@ -1,0 +1,33 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<header class="app-header">
+    <div class="brand-cluster">
+        <div class="logo-dot">MS</div>
+        <div>
+            <strong>MeetSpace</strong>
+            <small style="display:block;font-size:.85rem;color:var(--muted);">Réservations internes</small>
+        </div>
+    </div>
+
+    <nav class="nav-links">
+        <a href="${pageContext.request.contextPath}/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="${pageContext.request.contextPath}/reservations"><i class="fas fa-calendar-check"></i> Réservations</a>
+        <a href="${pageContext.request.contextPath}/rooms"><i class="fas fa-door-open"></i> Salles</a>
+        <c:if test="${sessionScope.AUTH_USER.role.name() == 'ADMIN'}">
+            <a href="${pageContext.request.contextPath}/admin"><i class="fas fa-cog"></i> Administration</a>
+        </c:if>
+    </nav>
+
+    <div class="user-cluster">
+        <div class="user-meta">
+            <strong>${sessionScope.AUTH_USER.fullName}</strong>
+            <span>${sessionScope.AUTH_USER.role}</span>
+        </div>
+        <div class="user-avatar">
+            <c:out value="${fn:substring(sessionScope.AUTH_USER.fullName, 0, 1)}" />
+        </div>
+        <form action="${pageContext.request.contextPath}/logout" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+        </form>
+    </div>
+</header>

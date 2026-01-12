@@ -1,0 +1,53 @@
+# Script de configuration du datasource MySQL pour WildFly
+# PRÊT À UTILISER avec votre configuration
+# Usage: jboss-cli.bat --connect --file=deployment/wildfly-datasource-mysql-ready.cli
+# 
+# IMPORTANT: Modifiez uniquement les valeurs suivantes :
+# - roompass : remplacez par votre mot de passe MySQL réel
+#   Si vous n'avez pas encore de mot de passe, voir CONFIGURER_MYSQL.md
+# - roomuser : vérifiez que c'est le bon nom d'utilisateur (déjà créé selon phpMyAdmin)
+
+# Supprimer le datasource existant s'il existe
+if (outcome == success) of /subsystem=datasources/data-source=RoomDS:read-resource
+  data-source remove --name=RoomDS
+end-if
+
+# Ajouter le module MySQL avec votre driver
+module add --name=com.mysql \
+  --resources=C:/Users/imqd/Desktop/pc/mysql-connector-j-9.5.0/mysql-connector-j-9.5.0.jar \
+  --dependencies=jakarta.transaction.api
+
+# Enregistrer le driver JDBC
+/subsystem=datasources/jdbc-driver=mysql:add( \
+  driver-name=mysql, \
+  driver-module-name=com.mysql, \
+  driver-class-name=com.mysql.cj.jdbc.Driver \
+)
+
+# Créer le datasource
+# ⚠️ MODIFIEZ LE MOT DE PASSE CI-DESSOUS (roompass)
+data-source add \
+  --name=RoomDS \
+  --jndi-name=java:/jdbc/RoomDS \
+  --driver-name=mysql \
+  --connection-url=jdbc:mysql://localhost:3306/room_reservation?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8 \
+  --user-name=roomuser \
+  --password=123456 \
+  --min-pool-size=5 \
+  --max-pool-size=20 \
+  --pool-prefill=true \
+  --pool-use-strict-min=false \
+  --idle-timeout-minutes=15 \
+  --background-validation=true \
+  --background-validation-millis=60000 \
+  --validate-on-match=true
+
+# Activer le datasource
+data-source enable --name=RoomDS
+
+# Afficher le statut
+data-source read-resource --name=RoomDS --include-runtime=true
+
+# Tester la connexion
+data-source test-connection --name=RoomDS
+

@@ -1,0 +1,49 @@
+# Script de configuration du datasource PostgreSQL pour WildFly
+# Usage: ./jboss-cli.sh --connect --file=deployment/wildfly-datasource-postgresql.cli
+# 
+# IMPORTANT: Modifiez les valeurs suivantes selon votre configuration :
+# - /chemin/vers/postgresql-42.6.0.jar : chemin vers le driver PostgreSQL
+# - localhost:5432 : adresse et port de votre serveur PostgreSQL
+# - room_reservation : nom de votre base de données
+# - roomuser : nom d'utilisateur PostgreSQL
+# - roompass : mot de passe PostgreSQL
+
+# Supprimer le datasource existant s'il existe
+data-source remove --name=RoomDS
+
+# Ajouter le module PostgreSQL
+# Téléchargez le driver depuis : https://jdbc.postgresql.org/download/
+module add --name=org.postgresql \
+  --resources=/chemin/vers/postgresql-42.6.0.jar \
+  --dependencies=jakarta.api,jakarta.transaction.api
+
+# Enregistrer le driver JDBC
+/subsystem=datasources/jdbc-driver=postgresql:add( \
+  driver-name=postgresql, \
+  driver-module-name=org.postgresql, \
+  driver-class-name=org.postgresql.Driver \
+)
+
+# Créer le datasource
+data-source add \
+  --name=RoomDS \
+  --jndi-name=java:/jdbc/RoomDS \
+  --driver-name=postgresql \
+  --connection-url=jdbc:postgresql://localhost:5432/room_reservation \
+  --user-name=roomuser \
+  --password=roompass \
+  --min-pool-size=5 \
+  --max-pool-size=20 \
+  --pool-prefill=true \
+  --pool-use-strict-min=false \
+  --idle-timeout-minutes=15 \
+  --background-validation=true \
+  --background-validation-millis=60000 \
+  --validate-on-match=true
+
+# Activer le datasource
+data-source enable --name=RoomDS
+
+# Afficher le statut
+data-source read-resource --name=RoomDS --include-runtime=true
+
